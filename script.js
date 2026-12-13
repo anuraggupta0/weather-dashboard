@@ -35,3 +35,19 @@ async function loadWeather(cityName){
 }
 form.addEventListener("submit",event=>{event.preventDefault();loadWeather(cityInput.value)});
 loadWeather("Lucknow");
+
+// Light/dark theme preference
+const themeToggle=document.querySelector("#theme-toggle");
+const savedTheme=localStorage.getItem("skycast-theme");
+function applyTheme(theme){
+ const isDark=theme==="dark";document.body.classList.toggle("dark-theme",isDark);
+ themeToggle.setAttribute("aria-pressed",String(isDark));
+ themeToggle.setAttribute("aria-label",isDark?"Switch to light theme":"Switch to dark theme");
+ themeToggle.querySelector(".theme-icon").textContent=isDark?"☀":"☾";
+ themeToggle.querySelector(".theme-label").textContent=isDark?"Light mode":"Dark mode";
+}
+applyTheme(savedTheme==="dark"?"dark":"light");
+themeToggle.addEventListener("click",()=>{
+ const nextTheme=document.body.classList.contains("dark-theme")?"light":"dark";
+ applyTheme(nextTheme);localStorage.setItem("skycast-theme",nextTheme);
+});
