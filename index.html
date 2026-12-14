@@ -29,6 +29,11 @@
       <input id="city-input" type="search" placeholder="Search for a city..." autocomplete="off" value="Lucknow">
       <button type="submit" id="search-button">Search <span aria-hidden="true">↗</span></button>
     </form>
+
+    <section class="recent-searches" aria-label="Recent city searches" id="recent-section" hidden>
+      <span class="recent-label">RECENT SEARCHES</span>
+      <div class="recent-list" id="recent-list"></div>
+    </section>
     <p class="status" id="status" role="status" aria-live="polite">Loading weather...</p>
     <section class="weather-layout" aria-label="Weather information">
       <article class="current-card">
