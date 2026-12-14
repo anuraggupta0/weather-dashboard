@@ -6,8 +6,14 @@ A responsive weather dashboard built with HTML, CSS and vanilla JavaScript. It u
 - Search for a city by name
 - Current temperature, weather condition, wind speed and WMO weather code
 - Five-day forecast with daily high and low temperatures
+- Last five successfully searched cities saved in localStorage, with quick-search buttons
+- Recent city shortcuts persist after refreshing the page
 - Responsive layout for mobile, tablet and desktop
 - Loading, city-not-found, network and server error handling
+
+## Recent searches
+
+The dashboard stores up to five successfully searched city names in your browser localStorage. Select a recent-city button to search again. The list remains after a page refresh on the same browser/device.
 
 ## Run locally
 1. Download or clone this repository.
@@ -29,3 +35,7 @@ This is a static site. It can be deployed using GitHub Pages:
 3. Under **Build and deployment**, choose **Deploy from a branch**.
 4. Select `main` and `/ (root)`, then save.
 5. Wait for the published URL to appear in the Pages section.
+
+## Live demo
+
+https://anuraggupta0.github.io/weather-dashboard/
