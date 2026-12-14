@@ -6,6 +6,10 @@ const weatherDescriptions={0:["Clear sky","☀️"],1:["Mainly clear","🌤️"]
 function describeWeather(code){return weatherDescriptions[code]||["Weather conditions","🌡️"]}
 function formatDay(dateString,index){if(index===0)return"Today";return new Intl.DateTimeFormat("en",{weekday:"short"}).format(new Date(`${dateString}T12:00:00`))}
 function showStatus(message,isError=false){statusMessage.textContent=message;statusMessage.classList.toggle("error",isError)}
+const RECENT_KEY="skycast-recent-cities";
+function getRecentCities(){try{const value=JSON.parse(localStorage.getItem(RECENT_KEY)||"[]");return Array.isArray(value)?value.slice(0,5):[]}catch{return []}}
+function renderRecentCities(){const cities=getRecentCities();const section=document.querySelector("#recent-section");const list=document.querySelector("#recent-list");list.replaceChildren();section.hidden=cities.length===0;cities.forEach(name=>{const button=document.createElement("button");button.type="button";button.className="recent-city";button.textContent=name;button.addEventListener("click",()=>{cityInput.value=name;loadWeather(name)});list.appendChild(button)})}
+function saveRecentCity(name){const cities=getRecentCities().filter(city=>city.toLowerCase()!==name.toLowerCase());cities.unshift(name);try{localStorage.setItem(RECENT_KEY,JSON.stringify(cities.slice(0,5)))}catch{}renderRecentCities()}
 function renderWeather(city,forecast){
  const current=forecast.current;const[condition,icon]=describeWeather(current.weather_code);
  document.querySelector("#city-name").textContent=city.name;
@@ -29,7 +33,7 @@ async function loadWeather(cityName){
   if(!geoData.results||geoData.results.length===0){showStatus("City not found. Check the spelling and try again.",true);return}
   const city=geoData.results[0];const params=new URLSearchParams({latitude:city.latitude,longitude:city.longitude,current:"temperature_2m,wind_speed_10m,weather_code",daily:"weather_code,temperature_2m_max,temperature_2m_min",timezone:"auto",forecast_days:"5"});
   const weatherResponse=await fetch(`https://api.open-meteo.com/v1/forecast?${params}`);if(!weatherResponse.ok)throw new Error("SERVER");const forecast=await weatherResponse.json();if(!forecast.current||!forecast.daily)throw new Error("DATA");
-  renderWeather(city,forecast);showStatus(`Showing live weather for ${city.name}.`);
+  renderWeather(city,forecast);saveRecentCity(city.name);showStatus(`Showing live weather for ${city.name}.`);
  }catch(error){if(error instanceof TypeError)showStatus("Check your connection and try again.",true);else if(error.message==="SERVER")showStatus("Weather service is unavailable right now. Please try again.",true);else showStatus("We couldn't read the weather data. Please try again.",true)}
  finally{searchButton.disabled=false}
 }
@@ -47,6 +51,7 @@ function applyTheme(theme){
  themeToggle.querySelector(".theme-label").textContent=isDark?"Light mode":"Dark mode";
 }
 applyTheme(savedTheme==="dark"?"dark":"light");
+renderRecentCities();
 themeToggle.addEventListener("click",()=>{
  const nextTheme=document.body.classList.contains("dark-theme")?"light":"dark";
  applyTheme(nextTheme);localStorage.setItem("skycast-theme",nextTheme);
